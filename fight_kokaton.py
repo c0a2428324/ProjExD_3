@@ -5,8 +5,8 @@ import time
 import pygame as pg
 
 
-WIDTH = 1100  # ゲームウィンドウの幅
-HEIGHT = 650  # ゲームウィンドウの高さ
+WIDTH = 1100
+HEIGHT = 650
 NUM_OF_BOMBS = 5
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -21,7 +21,7 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
 
 
 class Bird:
-    delta = {  
+    delta = {
         pg.K_UP: (0, -5),
         pg.K_DOWN: (0, +5),
         pg.K_LEFT: (-5, 0),
@@ -29,7 +29,7 @@ class Bird:
     }
     img0 = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     img = pg.transform.flip(img0, True, False)
-    imgs = {  
+    imgs = {
         (+5, 0): img,
         (+5, -5): pg.transform.rotozoom(img, 45, 0.9),
         (0, -5): pg.transform.rotozoom(img, 90, 0.9),
@@ -63,19 +63,16 @@ class Bird:
         screen.blit(self.img, self.rct)
 
 
-# スコアクラス
 class Score:
     def __init__(self):
-        """スコア表示の初期化"""
         self.fonto = pg.font.SysFont("hgp創英角ポップ体", 30)
-        self.color = (0, 0, 255)  # 青
-        self.score = 0  # 初期スコア
+        self.color = (0, 0, 255)
+        self.score = 0
 
     def update(self, screen: pg.Surface):
-        """現在スコアを描画"""
         img = self.fonto.render(f"Score: {self.score}", True, self.color)
         rect = img.get_rect()
-        rect.center = (100, HEIGHT - 50)  # 画面左下に表示
+        rect.center = (100, HEIGHT - 50)
         screen.blit(img, rect)
 
 
@@ -85,12 +82,11 @@ class Beam:
         self.rct = self.img.get_rect()
         self.rct.centery = bird.rct.centery
         self.rct.left = bird.rct.right
-        self.vx, self.vy = +5, 0
+        self.vx, self.vy = +10, 0  # ビーム速度を上げる
 
     def update(self, screen: pg.Surface):
-        if check_bound(self.rct) == (True, True):
-            self.rct.move_ip(self.vx, self.vy)
-            screen.blit(self.img, self.rct)
+        self.rct.move_ip(self.vx, self.vy)
+        screen.blit(self.img, self.rct)
 
 
 class Bomb:
@@ -118,8 +114,8 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
-    beam = None
-    score = Score()  # スコア初期化
+    beams = []  # 🟦 ビームを複数扱うためのリスト
+    score = Score()
 
     clock = pg.time.Clock()
     tmr = 0
@@ -128,11 +124,11 @@ def main():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                beam = Beam(bird)
+                beams.append(Beam(bird))  # 🟦 スペースでビーム追加
 
         screen.blit(bg_img, [0, 0])
 
-        # こうかとんと爆弾の衝突判定
+        # 🟥 こうかとんと爆弾の衝突判定
         for bomb in bombs:
             if bird.rct.colliderect(bomb.rct):
                 fonto = pg.font.Font(None, 80)
@@ -143,22 +139,30 @@ def main():
                 time.sleep(1)
                 return
 
-        # ビームと爆弾の衝突判定
-        for b, bomb in enumerate(bombs):
-            if beam is not None and beam.rct.colliderect(bomb.rct):
-                beam, bombs[b] = None, None
-                bird.change_img(6, screen)
-                score.score += 1  # スコア加算
+        # 🟦 各ビームと各爆弾の衝突判定
+        for i, beam in enumerate(beams):
+            for j, bomb in enumerate(bombs):
+                if beam is not None and bomb is not None:
+                    if beam.rct.colliderect(bomb.rct):
+                        beams[i], bombs[j] = None, None
+                        bird.change_img(6, screen)
+                        score.score += 1  # スコア加算
 
+        # Noneを除去
+        beams = [beam for beam in beams if beam is not None]
         bombs = [bomb for bomb in bombs if bomb is not None]
+
+        # 🟦 ビームが画面外に出たら削除
+        beams = [beam for beam in beams if beam.rct.left < WIDTH]
+
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:
+        for beam in beams:
             beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
 
-        score.update(screen)  # スコア描画
+        score.update(screen)
 
         pg.display.update()
         tmr += 1
