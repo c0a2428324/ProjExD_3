@@ -19,7 +19,7 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
     return yoko, tate
 
-
+#こうかとん動きの設定
 class Bird:
     delta = {
         pg.K_UP: (0, -5),
@@ -62,7 +62,7 @@ class Bird:
             self.img = __class__.imgs[tuple(sum_mv)]
         screen.blit(self.img, self.rct)
 
-
+#スコアの設定
 class Score:
     def __init__(self):
         self.fonto = pg.font.SysFont("hgp創英角ポップ体", 30)
@@ -75,7 +75,7 @@ class Score:
         rect.center = (100, HEIGHT - 50)
         screen.blit(img, rect)
 
-
+#ビームについて
 class Beam:
     def __init__(self, bird: "Bird"):
         self.img = pg.image.load("fig/beam.png")
@@ -88,7 +88,7 @@ class Beam:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
-
+#ボムの設定
 class Bomb:
     def __init__(self, color: tuple[int, int, int], rad: int):
         self.img = pg.Surface((2 * rad, 2 * rad))
