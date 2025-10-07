@@ -171,7 +171,7 @@ def main():
                 bird.change_img(8, screen)
                 pg.display.update()
                 time.sleep(1)
-            return
+                return
           
         for b, bomb in enumerate(bombs):
             if beam is not None:
